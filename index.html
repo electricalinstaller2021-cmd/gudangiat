@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Surat Perintah Lembur WhatsApp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .alarm-active-ring {
+            animation: pulse-ring 2s infinite;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 flex flex-col antialiased">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 ease-in-out flex items-center gap-3 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-slate-700 pointer-events-none">
+        <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toastMessage" class="text-sm font-medium">Notifikasi</span>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="bg-emerald-600 text-white shadow-md border-b border-emerald-700 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-emerald-500/50 rounded-xl border border-emerald-400/30">
+                    <i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-tight">Form Perintah Lembur</h1>
+                    <p class="text-xs text-emerald-100">Pengingat Alarm & Pengirim Format WA</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <button onclick="resetForm()" class="px-3 py-1.5 text-xs font-semibold bg-emerald-700/60 hover:bg-emerald-700 text-emerald-100 rounded-lg transition-colors flex items-center gap-1.5 border border-emerald-500/30">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset Form
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Panel: Input Controls & Alarm Config -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Admin & Schedule Config Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                        <i data-lucide="calendar-clock" class="w-5 h-5 text-emerald-600"></i>
+                        Pengaturan Waktu & Admin
+                    </h2>
+                    <span class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-full border border-emerald-200/50">Langkah 1</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- WhatsApp Admin Number -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nomor WA Admin</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                            </div>
+                            <input type="text" id="adminPhone" placeholder="Contoh: 08123456789" value=""
+                                class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-mono"
+                                oninput="updatePreview()">
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">*Otomatis diawali +62 & tersimpan di HP</p>
+                    </div>
+
+                    <!-- Date Selection -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Hari & Tanggal</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="calendar" class="w-4 h-4"></i>
+                            </div>
+                            <input type="text" id="hariTanggal" placeholder="Contoh: Kamis 17 September"
+                                class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-medium"
+                                oninput="updatePreview()">
+                        </div>
+                    </div>
+
+                    <!-- Overtime Time -->
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Jam Mulai Lembur</label>
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="clock" class="w-4 h-4"></i>
+                                </div>
+                                <input type="text" id="jamLembur" value="17.30" placeholder="Contoh: 17.30"
+                                    class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-semibold text-slate-800"
+                                    oninput="updatePreview()">
+                            </div>
+                            <!-- Quick Time Pills -->
+                            <div class="flex gap-1.5 overflow-x-auto py-1">
+                                <button type="button" onclick="setJam('16.30')" class="px-2.5 py-1.5 text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 font-medium text-slate-600 rounded-lg transition-all">16.30</button>
+                                <button type="button" onclick="setJam('17.00')" class="px-2.5 py-1.5 text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 font-medium text-slate-600 rounded-lg transition-all">17.00</button>
+                                <button type="button" onclick="setJam('17.30')" class="px-2.5 py-1.5 text-xs bg-emerald-600 text-white font-medium rounded-lg shadow-sm">17.30</button>
+                                <button type="button" onclick="setJam('18.00')" class="px-2.5 py-1.5 text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 font-medium text-slate-600 rounded-lg transition-all">18.00</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alarm Card -->
+            <div id="alarmCardBox" class="bg-amber-50/80 rounded-2xl p-5 border border-amber-200/90 shadow-sm space-y-4 transition-all">
+                <div class="flex items-center justify-between border-b border-amber-200/60 pb-3">
+                    <h2 class="font-bold text-amber-900 flex items-center gap-2 text-base">
+                        <i data-lucide="bell-ring" class="w-5 h-5 text-amber-600"></i>
+                        Alarm Pengingat Otomatis
+                    </h2>
+                    <span id="alarmBadge" class="text-xs bg-amber-100 text-amber-800 font-medium px-2.5 py-1 rounded-full border border-amber-300/50">Anti Lupa!</span>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between bg-white p-3.5 rounded-xl border border-amber-200/60 shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <div id="alarmIconBox" class="p-2 bg-amber-100 text-amber-700 rounded-lg">
+                                <i data-lucide="alarm-clock" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">Aktifkan Alarm Pengingat</p>
+                                <p class="text-xs text-slate-500">Berbunyi nyaring & memunculkan pop-up saat jam tiba</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="alarmToggle" onchange="toggleAlarm(this.checked)" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Jam Bunyi Alarm</label>
+                            <input type="time" id="alarmTimeInput" value="17:25" onchange="updateAlarmSettings()"
+                                class="w-full px-3 py-2 text-sm bg-white border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-mono font-bold text-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <span id="alarmStatusText" class="text-xs font-medium text-amber-800 bg-white/90 p-2 rounded-xl border border-amber-200/80 text-center shadow-2xs">
+                                Status: Nonaktif
+                            </span>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="testAlarmSound()" class="flex-1 px-2.5 py-1.5 text-xs font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-200 rounded-lg transition-colors flex items-center justify-center gap-1 border border-amber-300/50">
+                                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                    Tes Suara
+                                </button>
+                                <button type="button" onclick="requestNotifPermission()" class="px-2.5 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 rounded-lg transition-colors flex items-center justify-center gap-1 border border-amber-300/50" title="Izin Notifikasi HP">
+                                    <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600"></i>
+                                    Izin Notif
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-2.5 bg-amber-100/50 rounded-xl border border-amber-200/40 text-[11px] text-amber-900 flex items-start gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                        <span><strong>Tips Pengingat HP:</strong> Biarkan tab web tetap terbuka di browser. Jika HP dikunci / masuk mode tidur, alarm akan langsung berbunyi begitu HP dinyalakan.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Worker Selection Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                            <i data-lucide="users" class="w-5 h-5 text-emerald-600"></i>
+                            Daftar Karyawan Lembur
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Jumlah: <span id="workerCount" class="font-bold text-emerald-600">0</span> orang</p>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <button type="button" onclick="openPresetModal()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all flex items-center gap-1.5 border border-slate-200">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5 text-slate-500"></i>
+                            Kelola Preset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Toggle Chips -->
+                <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tap Nama Untuk Tambah/Hapus Cepat:</p>
+                    <div id="quickWorkerChips" class="flex flex-wrap gap-1.5">
+                        <!-- Dynamic Chips -->
+                    </div>
+                </div>
+
+                <!-- Workers Table -->
+                <div id="employeeRows" class="space-y-3 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar">
+                    <!-- Dynamic Worker Rows -->
+                </div>
+
+                <!-- Action Bar -->
+                <div class="pt-2 flex flex-wrap gap-2 justify-between items-center border-t border-slate-100">
+                    <button type="button" onclick="addEmployeeRow()" 
+                        class="px-4 py-2 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl transition-all flex items-center gap-2 border border-emerald-200/60 shadow-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        Tambah Baris Karyawan
+                    </button>
+
+                    <button type="button" onclick="clearWorkers()" class="text-xs text-rose-500 hover:text-rose-700 font-medium px-2 py-1 transition-colors flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Kosongkan Daftar
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Panel: Preview & Actions -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm sticky top-20 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                        <i data-lucide="message-square" class="w-5 h-5 text-emerald-600"></i>
+                        Preview Pesan WhatsApp
+                    </h2>
+                    <span class="flex items-center gap-1 text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Live Preview
+                    </span>
+                </div>
+
+                <!-- Target WhatsApp Selector -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+                            Aplikasi WhatsApp:
+                        </span>
+                        <select id="waAppType" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500">
+                            <option value="auto">Buka Otomatis (Semua WA)</option>
+                            <option value="regular">WhatsApp Biasa (Personal)</option>
+                            <option value="business">WhatsApp Business</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Phone Chat Preview -->
+                <div class="bg-emerald-950/5 rounded-2xl p-4 border border-emerald-900/10 relative">
+                    <div class="bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-t-xl -mt-4 -mx-4 mb-3 flex items-center justify-between shadow-sm">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                            Tujuan Admin
+                        </span>
+                        <span id="previewPhoneDisplay" class="text-[11px] text-emerald-200 font-mono font-bold">Belum Diisi</span>
+                    </div>
+
+                    <!-- Message Box -->
+                    <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/60 font-sans text-sm leading-relaxed text-slate-800 whitespace-pre-wrap min-h-[200px] max-h-[320px] overflow-y-auto custom-scrollbar font-normal select-all" id="whatsappMessagePreview">
+                        <!-- Message text -->
+                    </div>
+
+                    <div class="text-[10px] text-slate-400 text-right mt-1.5">
+                        Format rapi sesuai standar perusahaan
+                    </div>
+                </div>
+
+                <!-- Main Action Buttons -->
+                <div class="space-y-2.5 pt-2">
+                    <button onclick="sendToWhatsApp()" 
+                        class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2.5 group cursor-pointer">
+                        <i data-lucide="send" class="w-5 h-5 group-hover:translate-x-0.5 transition-transform"></i>
+                        <span class="text-base">Kirim ke WhatsApp Admin</span>
+                    </button>
+
+                    <button onclick="copyToClipboard()" 
+                        class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-xs border border-slate-200 cursor-pointer">
+                        <i data-lucide="copy" class="w-4 h-4 text-slate-500"></i>
+                        Salin Teks ke Clipboard
+                    </button>
+                </div>
+
+                <!-- History Bar -->
+                <div class="border-t border-slate-100 pt-3 flex items-center justify-between text-xs text-slate-500">
+                    <span class="flex items-center gap-1">
+                        <i data-lucide="save" class="w-3.5 h-3.5 text-slate-400"></i>
+                        Tersimpan di browser
+                    </span>
+                    <button onclick="showHistoryModal()" class="text-emerald-600 hover:underline font-semibold flex items-center gap-1">
+                        <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                        Lihat Riwayat
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Alarm Trigger Modal -->
+    <div id="alarmTriggerModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-all duration-300">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 border-4 border-amber-400 text-center animate-bounce-short">
+            <div class="w-20 h-20 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto shadow-inner alarm-active-ring">
+                <i data-lucide="bell-ring" class="w-10 h-10 animate-bounce"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="font-bold text-slate-900 text-xl">Waktunya Kirim Surat Lembur! ⏰</h3>
+                <p class="text-xs text-slate-500">Alarm pengingat telah berbunyi. Tinjau dan kirim surat ke admin sekarang.</p>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs text-left font-mono max-h-36 overflow-y-auto text-slate-800" id="alarmModalPreviewText">
+                <!-- Preview text -->
+            </div>
+
+            <div class="space-y-2 pt-2">
+                <button onclick="sendFromAlarmModal()" 
+                    class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 text-base">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                    Kirim ke WhatsApp Sekarang
+                </button>
+                <button onclick="closeAlarmTriggerModal()" 
+                    class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-xl text-xs">
+                    Matikan Alarm & Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Fallback Modal (If WhatsApp standard opening is blocked on browser) -->
+    <div id="fallbackLinkModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100 text-center">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                <i data-lucide="external-link" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="font-bold text-slate-800 text-base">Pilih Cara Membuka WhatsApp</h3>
+                <p class="text-xs text-slate-500">Jika aplikasi WhatsApp tidak terbuka otomatis, silakan klik salah satu opsi di bawah ini:</p>
+            </div>
+
+            <div class="space-y-2.5 pt-2">
+                <a id="directWaBtn" href="#" target="_blank" onclick="closeFallbackModal()"
+                    class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    Buka via Tautan Resmi (wa.me)
+                </a>
+
+                <a id="apiWaBtn" href="#" target="_blank" onclick="closeFallbackModal()"
+                    class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-xs">
+                    <i data-lucide="globe" class="w-4 h-4"></i>
+                    Buka via Web API WhatsApp
+                </a>
+
+                <button onclick="copyToClipboard(); closeFallbackModal();" 
+                    class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-xs border border-slate-200">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    Salin Pesan saja (Lalu Paste manual di WA)
+                </button>
+            </div>
+
+            <button onclick="closeFallbackModal()" class="text-xs text-slate-400 hover:text-slate-600 pt-1">Batal</button>
+        </div>
+    </div>
+
+    <!-- Preset Modal -->
+    <div id="presetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i data-lucide="bookmark-plus" class="w-5 h-5 text-emerald-600"></i>
+                    Pilih Karyawan Sering Lembur
+                </h3>
+                <button onclick="closePresetModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500">Centang karyawan yang lembur hari ini untuk menambahkan sekaligus ke daftar:</p>
+
+            <div id="presetListContainer" class="space-y-2 max-h-[280px] overflow-y-auto custom-scrollbar pr-1">
+                <!-- Checkbox items -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                <button onclick="closePresetModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                <button onclick="applySelectedPresets()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Tambahkan Pilihan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i data-lucide="history" class="w-5 h-5 text-emerald-600"></i>
+                    Riwayat Perintah Lembur
+                </h3>
+                <button onclick="closeHistoryModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="historyListContainer" class="space-y-3 max-h-[300px] overflow-y-auto custom-scrollbar pr-1">
+                <!-- History logs -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
+                <button onclick="clearHistory()" class="text-xs text-rose-500 hover:text-rose-700 font-medium">Hapus Semua Riwayat</button>
+                <button onclick="closeHistoryModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_PRESET_WORKERS = [
+            { nama: 'Farel', divisi: 'drilling 2' },
+            { nama: 'Shandi', divisi: 'ltl7' },
+            { nama: 'Rafif', divisi: 'ltl7' },
+            { nama: 'Adit', divisi: 'drilling 2' },
+            { nama: 'Adi', divisi: 'drilling 2' },
+            { nama: 'Reyhan', divisi: 'ltl7' }
+        ];
+
+        let state = {
+            adminPhone: '',
+            hariTanggal: '',
+            jamLembur: '17.30',
+            workers: [
+                { id: 1, nama: 'Farel', divisi: 'drilling 2' },
+                { id: 2, nama: 'Shandi', divisi: 'ltl7' },
+                { id: 3, nama: 'Rafif', divisi: 'ltl7' },
+                { id: 4, nama: 'Adit', divisi: 'drilling 2' },
+                { id: 5, nama: 'Adi', divisi: 'drilling 2' },
+                { id: 6, nama: 'Reyhan', divisi: 'ltl7' }
+            ],
+            history: [],
+            alarm: {
+                enabled: false,
+                time: '17:25',
+                triggeredToday: false,
+                targetDateStr: ''
+            }
+        };
+
+        let audioCtx = null;
+        let alarmIntervalId = null;
+        let alarmSoundLoopId = null;
+        let wakeLockObj = null;
+
+        // Initialize AudioContext safely
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        document.addEventListener('click', initAudioContext, { once: false });
+        document.addEventListener('touchstart', initAudioContext, { once: false });
+
+        // Screen Wake Lock API
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLockObj = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {}
+        }
+
+        function releaseWakeLock() {
+            if (wakeLockObj) {
+                wakeLockObj.release().catch(() => {});
+                wakeLockObj = null;
+            }
+        }
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initDate();
+            loadLocalStorage();
+            renderWorkerRows();
+            renderQuickChips();
+            updatePreview();
+
+            // Alarm Timer Loop (Every 1 second)
+            alarmIntervalId = setInterval(checkAlarmLoop, 1000);
+        });
+
+        function initDate() {
+            const today = new Date();
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const formattedDate = `${days[today.getDay()]} ${today.getDate()} ${months[today.getMonth()]}`;
+            document.getElementById('hariTanggal').value = formattedDate;
+            state.hariTanggal = formattedDate;
+        }
+
+        function setJam(timeStr) {
+            document.getElementById('jamLembur').value = timeStr;
+            const [h, m] = timeStr.split('.');
+            if (h && m) {
+                let hourNum = parseInt(h);
+                let minNum = parseInt(m) - 5;
+                if (minNum < 0) {
+                    minNum += 60;
+                    hourNum -= 1;
+                }
+                const alarmSuggested = `${String(hourNum).padStart(2,'0')}:${String(minNum).padStart(2,'0')}`;
+                document.getElementById('alarmTimeInput').value = alarmSuggested;
+                state.alarm.time = alarmSuggested;
+                state.alarm.triggeredToday = false;
+            }
+            updatePreview();
+            showToast(`Jam lembur diset ke ${timeStr}`, 'check-circle');
+        }
+
+        function requestNotifPermission() {
+            if (!('Notification' in window)) {
+                showToast('Browser Anda tidak mendukung notifikasi browser', 'info', 'bg-amber-600');
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    showToast('Izin notifikasi BERHASIL diaktifkan!', 'check-circle', 'bg-emerald-600');
+                } else {
+                    showToast('Izin notifikasi ditolak/dibatasi', 'alert-circle', 'bg-rose-600');
+                }
+                updateAlarmUIStatus();
+            });
+        }
+
+        function toggleAlarm(isEnabled) {
+            initAudioContext();
+            state.alarm.enabled = isEnabled;
+            state.alarm.triggeredToday = false;
+            
+            // Set alarm target date to today
+            const todayStr = new Date().toDateString();
+            state.alarm.targetDateStr = todayStr;
+
+            if (isEnabled) {
+                requestWakeLock();
+                if (window.Notification && Notification.permission !== 'granted') {
+                    Notification.requestPermission();
+                }
+                showToast(`Alarm diset pukul ${state.alarm.time}`, 'bell', 'bg-amber-600');
+            } else {
+                releaseWakeLock();
+                stopAlarmSound();
+                showToast('Alarm dinonaktifkan', 'info');
+            }
+
+            updateAlarmUIStatus();
+            saveLocalStorage();
+        }
+
+        function updateAlarmSettings() {
+            const timeVal = document.getElementById('alarmTimeInput').value;
+            state.alarm.time = timeVal;
+            state.alarm.triggeredToday = false;
+            state.alarm.targetDateStr = new Date().toDateString();
+            updateAlarmUIStatus();
+            saveLocalStorage();
+        }
+
+        function updateAlarmUIStatus() {
+            const statusEl = document.getElementById('alarmStatusText');
+            const badgeEl = document.getElementById('alarmBadge');
+            const cardBox = document.getElementById('alarmCardBox');
+
+            if (state.alarm.enabled) {
+                statusEl.innerHTML = `<span class="text-emerald-700 font-bold">● AKTIF (${state.alarm.time})</span>`;
+                badgeEl.innerText = `Aktif (${state.alarm.time})`;
+                badgeEl.className = 'text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full border border-emerald-300';
+                cardBox.className = 'bg-amber-50 rounded-2xl p-5 border-2 border-amber-400 shadow-sm space-y-4 transition-all';
+            } else {
+                statusEl.innerHTML = `<span class="text-slate-500">Status: Nonaktif</span>`;
+                badgeEl.innerText = 'Anti Lupa!';
+                badgeEl.className = 'text-xs bg-amber-100 text-amber-800 font-medium px-2.5 py-1 rounded-full border border-amber-300/50';
+                cardBox.className = 'bg-amber-50/80 rounded-2xl p-5 border border-amber-200/90 shadow-sm space-y-4 transition-all';
+            }
+        }
+
+        // Catch-up Timestamp-based Alarm Loop
+        function checkAlarmLoop() {
+            if (!state.alarm.enabled || state.alarm.triggeredToday) return;
+
+            const now = new Date();
+            const [targetHours, targetMins] = state.alarm.time.split(':').map(n => parseInt(n, 10));
+            
+            if (isNaN(targetHours) || isNaN(targetMins)) return;
+
+            const targetDate = new Date();
+            targetDate.setHours(targetHours, targetMins, 0, 0);
+
+            // If current time >= target alarm time today
+            if (now >= targetDate) {
+                state.alarm.triggeredToday = true;
+                triggerAlarmAction();
+            }
+        }
+
+        function triggerAlarmAction() {
+            startRepeatingAlarmSound();
+            
+            // Send Browser Notification
+            if (window.Notification && Notification.permission === 'granted') {
+                try {
+                    new Notification('⏰ WAKTUNYA KIRIM SURAT LEMBUR!', {
+                        body: 'Alarm lembur Anda berbunyi. Klik untuk membuka & mengirim ke WA Admin.',
+                        icon: 'https://placehold.co/128x128/059669/ffffff?text=WA',
+                        tag: 'lembur-alarm',
+                        requireInteraction: true
+                    });
+                } catch (e) {}
+            }
+
+            // Show Alarm Modal
+            const modal = document.getElementById('alarmTriggerModal');
+            document.getElementById('alarmModalPreviewText').innerText = generateMessage();
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeAlarmTriggerModal() {
+            stopAlarmSound();
+            releaseWakeLock();
+            const modal = document.getElementById('alarmTriggerModal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function sendFromAlarmModal() {
+            closeAlarmTriggerModal();
+            sendToWhatsApp();
+        }
+
+        // Audio Beep Generator
+        function playBeepPattern() {
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+                
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, now); // A5
+                osc.frequency.setValueAtTime(1046.5, now + 0.15); // C6
+
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } catch (e) {}
+        }
+
+        function startRepeatingAlarmSound() {
+            stopAlarmSound();
+            playBeepPattern();
+            alarmSoundLoopId = setInterval(playBeepPattern, 700);
+        }
+
+        function stopAlarmSound() {
+            if (alarmSoundLoopId) {
+                clearInterval(alarmSoundLoopId);
+                alarmSoundLoopId = null;
+            }
+        }
+
+        function testAlarmSound() {
+            initAudioContext();
+            startRepeatingAlarmSound();
+            showToast('Memutar suara alarm...', 'volume-2');
+            setTimeout(() => {
+                stopAlarmSound();
+            }, 3000);
+        }
+
+        function formatPhoneForWhatsApp(phoneRaw) {
+            if (!phoneRaw) return '';
+            let cleaned = phoneRaw.replace(/[^0-9]/g, '');
+            if (cleaned.startsWith('0')) {
+                cleaned = '62' + cleaned.slice(1);
+            }
+            return cleaned;
+        }
+
+        function generateMessage() {
+            const hariTanggal = document.getElementById('hariTanggal').value.trim() || 'Kamis 17 September';
+            const jam = document.getElementById('jamLembur').value.trim() || '17.30';
+
+            let msg = `Lembur ${hariTanggal}\nJam :\n${jam}\n`;
+
+            const validWorkers = state.workers.filter(w => w.nama.trim() !== '');
+            if (validWorkers.length === 0) {
+                msg += `\n(Belum ada nama karyawan)`;
+            } else {
+                validWorkers.forEach((w, i) => {
+                    const divisiPart = w.divisi.trim() ? ` ( ${w.divisi.trim()} )` : '';
+                    msg += `${i + 1}. ${w.nama.trim()}${divisiPart}\n`;
+                });
+            }
+
+            return msg;
+        }
+
+        function updatePreview() {
+            state.adminPhone = document.getElementById('adminPhone').value;
+            state.hariTanggal = document.getElementById('hariTanggal').value;
+            state.jamLembur = document.getElementById('jamLembur').value;
+
+            const previewEl = document.getElementById('whatsappMessagePreview');
+            const phoneDisplayEl = document.getElementById('previewPhoneDisplay');
+
+            const formattedPhone = formatPhoneForWhatsApp(state.adminPhone);
+            phoneDisplayEl.innerText = formattedPhone ? `+${formattedPhone}` : 'Belum Diisi';
+
+            previewEl.innerText = generateMessage();
+            saveLocalStorage();
+        }
+
+        function sendToWhatsApp() {
+            const adminPhoneInput = document.getElementById('adminPhone').value.trim();
+            const rawMessage = generateMessage();
+            const waAppType = document.getElementById('waAppType').value;
+
+            if (state.workers.filter(w => w.nama.trim() !== '').length === 0) {
+                showToast('Mohon isi minimal 1 nama karyawan!', 'alert-triangle', 'bg-amber-600');
+                return;
+            }
+
+            const formattedPhone = formatPhoneForWhatsApp(adminPhoneInput);
+            saveHistoryLog(rawMessage, formattedPhone);
+
+            const encodedMsg = encodeURIComponent(rawMessage);
+
+            // Construct Universal WhatsApp URLs
+            const waMeUrl = formattedPhone 
+                ? `https://wa.me/${formattedPhone}?text=${encodedMsg}`
+                : `https://wa.me/?text=${encodedMsg}`;
+
+            const apiWaUrl = formattedPhone 
+                ? `https://api.whatsapp.com/send?phone=${formattedPhone}&text=${encodedMsg}`
+                : `https://api.whatsapp.com/send?text=${encodedMsg}`;
+
+            // Handle WhatsApp app selection
+            document.getElementById('directWaBtn').href = waMeUrl;
+            document.getElementById('apiWaBtn').href = apiWaUrl;
+
+            showToast('Membuka WhatsApp...', 'external-link');
+
+            // Attempt direct opening via location.href
+            try {
+                if (waAppType === 'business' && /Android/i.test(navigator.userAgent)) {
+                    // Specific Android Business Intent Fallback
+                    const businessIntent = formattedPhone
+                        ? `intent://send?phone=${formattedPhone}&text=${encodedMsg}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`
+                        : `intent://send?text=${encodedMsg}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+                    window.location.href = businessIntent;
+                } else if (waAppType === 'regular' && /Android/i.test(navigator.userAgent)) {
+                    const regularIntent = formattedPhone
+                        ? `intent://send?phone=${formattedPhone}&text=${encodedMsg}#Intent;scheme=whatsapp;package=com.whatsapp;end`
+                        : `intent://send?text=${encodedMsg}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
+                    window.location.href = regularIntent;
+                } else {
+                    window.location.href = apiWaUrl;
+                }
+            } catch (err) {
+                window.location.href = waMeUrl;
+            }
+
+            // Show Fallback Modal after short delay in case browser blocks automatic deep-link
+            setTimeout(() => {
+                openFallbackModal();
+            }, 1200);
+        }
+
+        function openFallbackModal() {
+            const modal = document.getElementById('fallbackLinkModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeFallbackModal() {
+            const modal = document.getElementById('fallbackLinkModal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        function copyToClipboard() {
+            const textToCopy = generateMessage();
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy)
+                    .then(() => showToast('Pesan berhasil disalin ke clipboard!', 'copy'))
+                    .catch(() => fallbackCopy(textToCopy));
+            } else {
+                fallbackCopy(textToCopy);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Pesan berhasil disalin!', 'copy');
+            } catch (err) {
+                showToast('Gagal menyalin teks.', 'x-circle', 'bg-rose-600');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function renderQuickChips() {
+            const container = document.getElementById('quickWorkerChips');
+            if (!container) return;
+            container.innerHTML = '';
+
+            DEFAULT_PRESET_WORKERS.forEach(preset => {
+                const isSelected = state.workers.some(w => w.nama.trim().toLowerCase() === preset.nama.trim().toLowerCase());
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = `px-2.5 py-1 text-xs font-semibold rounded-lg transition-all flex items-center gap-1 cursor-pointer border ${
+                    isSelected 
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' 
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                }`;
+                chip.innerHTML = `
+                    <span>${escapeHtml(preset.nama)}</span>
+                    <i data-lucide="${isSelected ? 'check' : 'plus'}" class="w-3 h-3"></i>
+                `;
+                chip.onclick = () => toggleQuickWorker(preset);
+                container.appendChild(chip);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleQuickWorker(preset) {
+            const index = state.workers.findIndex(w => w.nama.trim().toLowerCase() === preset.nama.trim().toLowerCase());
+            if (index >= 0) {
+                state.workers.splice(index, 1);
+            } else {
+                state.workers.push({
+                    id: Date.now() + Math.random(),
+                    nama: preset.nama,
+                    divisi: preset.divisi
+                });
+            }
+            renderWorkerRows();
+            renderQuickChips();
+            updatePreview();
+        }
+
+        function renderWorkerRows() {
+            const container = document.getElementById('employeeRows');
+            container.innerHTML = '';
+
+            if (state.workers.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center border-2 border-dashed border-slate-200 rounded-xl">
+                        <p class="text-slate-400 text-sm font-medium">Belum ada karyawan ditambahkan.</p>
+                        <p class="text-xs text-slate-400 mt-1">Tap tombol nama di atas atau "+ Tambah Baris".</p>
+                    </div>
+                `;
+                document.getElementById('workerCount').innerText = '0';
+                renderQuickChips();
+                return;
+            }
+
+            state.workers.forEach((worker, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 hover:border-slate-300 transition-all';
+                row.innerHTML = `
+                    <span class="w-6 text-center text-xs font-bold text-slate-400">${index + 1}.</span>
+                    <input type="text" placeholder="Nama Karyawan" value="${escapeHtml(worker.nama)}" 
+                        oninput="updateWorker(${worker.id}, 'nama', this.value)"
+                        class="flex-1 min-w-0 px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                    
+                    <input type="text" placeholder="Divisi/Mesin" value="${escapeHtml(worker.divisi)}" 
+                        oninput="updateWorker(${worker.id}, 'divisi', this.value)"
+                        class="flex-1 min-w-0 px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                    
+                    <button type="button" onclick="removeWorker(${worker.id})" title="Hapus"
+                        class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById('workerCount').innerText = state.workers.length;
+            renderQuickChips();
+            lucide.createIcons();
+        }
+
+        function addEmployeeRow(nama = '', divisi = '') {
+            state.workers.push({
+                id: Date.now() + Math.random(),
+                nama: nama,
+                divisi: divisi
+            });
+            renderWorkerRows();
+            updatePreview();
+        }
+
+        function updateWorker(id, field, value) {
+            const worker = state.workers.find(w => w.id === id);
+            if (worker) {
+                worker[field] = value;
+                updatePreview();
+            }
+        }
+
+        function removeWorker(id) {
+            state.workers = state.workers.filter(w => w.id !== id);
+            renderWorkerRows();
+            updatePreview();
+        }
+
+        function clearWorkers() {
+            state.workers = [];
+            renderWorkerRows();
+            updatePreview();
+            showToast('Daftar karyawan dikosongkan', 'trash-2');
+        }
+
+        function resetForm() {
+            initDate();
+            document.getElementById('jamLembur').value = '17.30';
+            state.workers = [...DEFAULT_PRESET_WORKERS];
+            renderWorkerRows();
+            updatePreview();
+            showToast('Form telah di-reset', 'rotate-ccw');
+        }
+
+        function openPresetModal() {
+            const modal = document.getElementById('presetModal');
+            const container = document.getElementById('presetListContainer');
+            container.innerHTML = '';
+
+            DEFAULT_PRESET_WORKERS.forEach((item, index) => {
+                const isAlreadyIn = state.workers.some(w => w.nama.toLowerCase() === item.nama.toLowerCase());
+                const row = document.createElement('label');
+                row.className = `flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
+                    isAlreadyIn ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-white border-slate-200 hover:border-emerald-300'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" value="${index}" ${isAlreadyIn ? 'disabled' : ''} class="preset-checkbox w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">${escapeHtml(item.nama)}</p>
+                            <p class="text-xs text-slate-500">${escapeHtml(item.divisi)}</p>
+                        </div>
+                    </div>
+                    ${isAlreadyIn ? '<span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-medium">Sudah di Form</span>' : ''}
+                `;
+                container.appendChild(row);
+            });
+
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closePresetModal() {
+            const modal = document.getElementById('presetModal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        function applySelectedPresets() {
+            const checkboxes = document.querySelectorAll('.preset-checkbox:checked');
+            let addedCount = 0;
+
+            checkboxes.forEach(cb => {
+                const idx = parseInt(cb.value);
+                const item = DEFAULT_PRESET_WORKERS[idx];
+                if (item) {
+                    addEmployeeRow(item.nama, item.divisi);
+                    addedCount++;
+                }
+            });
+
+            closePresetModal();
+            if (addedCount > 0) {
+                showToast(`Berhasil menambahkan ${addedCount} karyawan!`, 'check-circle');
+            }
+        }
+
+        function saveLocalStorage() {
+            try {
+                window.localStorage?.setItem('spl_admin_phone', document.getElementById('adminPhone').value);
+                window.localStorage?.setItem('spl_history', JSON.stringify(state.history));
+                window.localStorage?.setItem('spl_alarm', JSON.stringify(state.alarm));
+            } catch (e) {}
+        }
+
+        function loadLocalStorage() {
+            try {
+                const savedPhone = window.localStorage?.getItem('spl_admin_phone');
+                if (savedPhone) document.getElementById('adminPhone').value = savedPhone;
+
+                const savedHistory = window.localStorage?.getItem('spl_history');
+                if (savedHistory) state.history = JSON.parse(savedHistory);
+
+                const savedAlarm = window.localStorage?.getItem('spl_alarm');
+                if (savedAlarm) {
+                    const parsed = JSON.parse(savedAlarm);
+                    state.alarm = parsed;
+                    if (parsed.enabled) {
+                        document.getElementById('alarmToggle').checked = true;
+                        document.getElementById('alarmTimeInput').value = parsed.time;
+                        updateAlarmUIStatus();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveHistoryLog(msgText, phone) {
+            state.history.unshift({
+                timestamp: new Date().toLocaleString('id-ID'),
+                text: msgText,
+                phone: phone || 'Tanpa Nomor'
+            });
+            if (state.history.length > 20) state.history.pop();
+            saveLocalStorage();
+        }
+
+        function showHistoryModal() {
+            const modal = document.getElementById('historyModal');
+            const container = document.getElementById('historyListContainer');
+            container.innerHTML = '';
+
+            if (state.history.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat pengiriman.</p>`;
+            } else {
+                state.history.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1.5';
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center text-slate-400 font-mono text-[10px]">
+                            <span><i data-lucide="clock" class="inline w-3 h-3 mr-1"></i>${item.timestamp}</span>
+                            <span>Tujuan: ${item.phone}</span>
+                        </div>
+                        <pre class="font-sans whitespace-pre-wrap text-slate-700 bg-white p-2 rounded-lg border border-slate-100">${escapeHtml(item.text)}</pre>
+                    `;
+                    container.appendChild(card);
+                });
+                lucide.createIcons();
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeHistoryModal() {
+            const modal = document.getElementById('historyModal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        function clearHistory() {
+            state.history = [];
+            saveLocalStorage();
+            showHistoryModal();
+            showToast('Riwayat dibersihkan', 'trash-2');
+        }
+
+        function showToast(message, iconName = 'info', bgColor = 'bg-slate-900') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = message;
+            document.getElementById('toastIcon').setAttribute('data-lucide', iconName);
+            lucide.createIcons();
+
+            toast.className = `fixed top-5 right-5 z-50 transform translate-y-0 opacity-100 transition-all duration-300 ease-in-out flex items-center gap-3 ${bgColor} text-white px-5 py-3.5 rounded-xl shadow-2xl border border-slate-700`;
+
+            setTimeout(() => {
+                toast.className = `fixed top-5 right-5 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 ease-in-out flex items-center gap-3 ${bgColor} text-white px-5 py-3.5 rounded-xl shadow-2xl border border-slate-700 pointer-events-none`;
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
