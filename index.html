@@ -138,7 +138,7 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Format Lampiran</label>
                         <select id="documentFormat" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl">
-                            <option value="xlsx">Excel (.xlsx)</option><option value="pdf">PDF (.pdf)</option><option value="both">Excel + PDF</option>
+                            <option value="">Pilih format dokumen</option><option value="xlsx">Excel (.xlsx)</option><option value="pdf">PDF (.pdf)</option><option value="both">Excel + PDF</option>
                         </select>
                     </div>
                     <div>
@@ -146,7 +146,7 @@
                         <input type="text" id="senderName" value="Applied Technology" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl">
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-500">Dokumen dibuat sesuai tabel contoh, dikirim sebagai lampiran Gmail, dan disimpan ke Google Drive.</p>
+                <p class="text-[11px] text-slate-500">Data karyawan diambil dari sheet PERSON pada database Apps Script. Dokumen mengikuti layout FORM SPL, lalu dikirim melalui Gmail dan diarsipkan ke Google Drive.</p>
                 <button type="button" onclick="sendOvertimeEmail()" id="sendEmailButton" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg flex items-center justify-center gap-2"><i data-lucide="mail-check" class="w-5 h-5"></i>Kirim Surat Lembur melalui Gmail</button>
                 <div id="emailStatus" class="hidden text-xs rounded-xl p-3"></div>
             </div>
@@ -472,13 +472,14 @@
             adminPhone: '',
             hariTanggal: '',
             jamLembur: '17.30',
+            personnel: [],
             workers: [
-                { id: 1, barcode: '', nama: 'Farel', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
-                { id: 2, barcode: '', nama: 'Shandi', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' },
-                { id: 3, barcode: '', nama: 'Rafif', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' },
-                { id: 4, barcode: '', nama: 'Adit', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
-                { id: 5, barcode: '', nama: 'Adi', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
-                { id: 6, barcode: '', nama: 'Reyhan', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' }
+                { id: 1, barcode: '', nama: 'Farel', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', ist2Awal: '', ist2Akhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
+                { id: 2, barcode: '', nama: 'Shandi', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', ist2Awal: '', ist2Akhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' },
+                { id: 3, barcode: '', nama: 'Rafif', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', ist2Awal: '', ist2Akhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' },
+                { id: 4, barcode: '', nama: 'Adit', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', ist2Awal: '', ist2Akhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
+                { id: 5, barcode: '', nama: 'Adi', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', ist2Awal: '', ist2Akhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
+                { id: 6, barcode: '', nama: 'Reyhan', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', ist2Awal: '', ist2Akhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' }
             ],
             history: [],
             alarm: {
@@ -532,6 +533,7 @@
             initDate();
             loadLocalStorage();
             renderWorkerRows();
+            loadPersonnelFromDatabase();
             renderQuickChips();
             updatePreview();
 
@@ -832,7 +834,18 @@
         let gasPostPending = false;
         window.addEventListener('message', function(event) {
             if (event.source !== document.getElementById('gasSubmitFrame').contentWindow) return;
-            if (!event.data || event.data.type !== 'OVERTIME_MAIL_RESULT') return;
+            if (!event.data) return;
+            if (event.data.type === 'OVERTIME_PERSONNEL_RESULT') {
+                if (event.data.success && Array.isArray(event.data.people)) {
+                    state.personnel = event.data.people;
+                    renderWorkerRows();
+                    showToast('Database PERSON berhasil dimuat: ' + state.personnel.length + ' karyawan', 'users');
+                } else {
+                    showToast('Database PERSON belum dapat dimuat: ' + (event.data.message || 'Periksa URL/deployment Apps Script'), 'alert-triangle', 'bg-amber-600');
+                }
+                return;
+            }
+            if (event.data.type !== 'OVERTIME_MAIL_RESULT') return;
             gasPostPending = false;
             const btn = document.getElementById('sendEmailButton'); btn.disabled = false; btn.innerHTML = '<i data-lucide="mail-check" class="w-5 h-5"></i>Kirim Surat Lembur melalui Gmail'; lucide.createIcons();
             const status = document.getElementById('emailStatus'); status.classList.remove('hidden');
@@ -849,12 +862,13 @@
             const workers = state.workers.filter(w => w.nama && w.nama.trim());
             if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Masukkan email admin yang valid','alert-triangle','bg-amber-600'); return; }
             if(!workers.length) { showToast('Tambahkan minimal satu karyawan','alert-triangle','bg-amber-600'); return; }
+            if(!document.getElementById('documentFormat').value) { showToast('Pilih format Excel, PDF, atau keduanya','alert-triangle','bg-amber-600'); return; }
             if(GAS_WEB_APP_URL.includes('PASTE_APPS_SCRIPT')) { showToast('URL Apps Script belum dipasang','alert-triangle','bg-amber-600'); return; }
             const payload = {
                 recipient: email, format: document.getElementById('documentFormat').value,
                 senderName: document.getElementById('senderName').value.trim() || 'Applied Technology',
                 dateLabel: document.getElementById('hariTanggal').value.trim() || new Date().toLocaleDateString('id-ID'),
-                workers: workers.map(w=>({barcode:w.barcode||'',nama:w.nama,posisi:w.posisi||'AKHIR',jamAwal:w.jamAwal||'',jamAkhir:w.jamAkhir||'',istAwal:w.istAwal||'',istAkhir:w.istAkhir||'',aktivitas:w.aktivitas||w.divisi||''}))
+                workers: workers.map(w=>({barcode:w.barcode||'',nama:w.nama,posisi:w.posisi||'AKHIR',jamAwal:w.jamAwal||'',jamAkhir:w.jamAkhir||'',istAwal:w.istAwal||'',istAkhir:w.istAkhir||'',ist2Awal:w.ist2Awal||'',ist2Akhir:w.ist2Akhir||'',aktivitas:w.aktivitas||w.divisi||''}))
             };
             const form=document.getElementById('gasSubmitForm'); form.action=GAS_WEB_APP_URL;
             document.getElementById('gasPayload').value=JSON.stringify(payload);
@@ -862,6 +876,24 @@
             const status=document.getElementById('emailStatus'); status.className='text-xs rounded-xl p-3 bg-blue-50 text-blue-800 border border-blue-200'; status.textContent='Sedang membuat dokumen dan mengirim Gmail...'; status.classList.remove('hidden');
             gasPostPending=true; form.submit();
             setTimeout(()=>{ if(gasPostPending){gasPostPending=false;btn.disabled=false;btn.textContent='Kirim Surat Lembur melalui Gmail';status.textContent='Belum ada konfirmasi dari server. Periksa deployment Apps Script dan izin Gmail.';} },45000);
+        }
+
+        function loadPersonnelFromDatabase() {
+            if (GAS_WEB_APP_URL.includes('PASTE_APPS_SCRIPT')) return;
+            const form = document.getElementById('gasSubmitForm');
+            form.action = GAS_WEB_APP_URL;
+            document.getElementById('gasPayload').value = JSON.stringify({action:'getPersonnel'});
+            form.submit();
+        }
+
+        function selectPersonnelForWorker(id, barcode) {
+            const person = state.personnel.find(p => String(p.barcode).trim() === String(barcode).trim());
+            const worker = state.workers.find(w => w.id === id);
+            if (!worker || !person) return;
+            worker.barcode = person.barcode;
+            worker.nama = person.nama;
+            renderWorkerRows();
+            updatePreview();
         }
 
         function openFallbackModal() {
@@ -936,7 +968,7 @@
                 state.workers.push({
                     id: Date.now() + Math.random(),
                     nama: preset.nama,
-                    divisi: preset.divisi, aktivitas: preset.divisi, barcode: '', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: ''
+                    divisi: preset.divisi, aktivitas: preset.divisi, barcode: '', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', ist2Awal: '', ist2Akhir: ''
                 });
             }
             renderWorkerRows();
@@ -957,6 +989,10 @@
                 row.innerHTML = `
                   <div class="flex items-center justify-between"><span class="text-xs font-bold text-emerald-700">KARYAWAN ${index+1}</span><button type="button" onclick="removeWorker(${w.id})" class="text-rose-500 text-xs font-semibold">Hapus</button></div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select onchange="selectPersonnelForWorker(${w.id},this.value)" class="sm:col-span-2 min-w-0 px-2.5 py-2 text-xs border rounded-lg bg-white">
+                      <option value="">Pilih dari database PERSON (barcode - nama)</option>
+                      ${state.personnel.map(p => `<option value="${escapeHtml(p.barcode)}" ${String(w.barcode||'').trim()===String(p.barcode).trim()?'selected':''}>${escapeHtml(p.barcode)} - ${escapeHtml(p.nama)}</option>`).join('')}
+                    </select>
                     <input value="${escapeHtml(w.barcode||'')}" placeholder="Barcode / ID" oninput="updateWorker(${w.id},'barcode',this.value)" class="min-w-0 px-2.5 py-2 text-xs border rounded-lg bg-white">
                     <input value="${escapeHtml(w.nama||'')}" placeholder="Nama karyawan *" oninput="updateWorker(${w.id},'nama',this.value)" class="min-w-0 px-2.5 py-2 text-xs border rounded-lg bg-white">
                     <select onchange="updateWorker(${w.id},'posisi',this.value)" class="min-w-0 px-2.5 py-2 text-xs border rounded-lg bg-white"><option ${w.posisi==='AWAL'?'selected':''}>AWAL</option><option ${w.posisi==='AKHIR'?'selected':''}>AKHIR</option><option ${w.posisi==='ISTIRAHAT'?'selected':''}>ISTIRAHAT</option></select>
@@ -965,6 +1001,8 @@
                     <label class="text-[10px] text-slate-500">Jam lembur akhir<input type="time" value="${escapeHtml(w.jamAkhir||'17:30')}" onchange="updateWorker(${w.id},'jamAkhir',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
                     <label class="text-[10px] text-slate-500">Istirahat 1 awal<input type="time" value="${escapeHtml(w.istAwal||'')}" onchange="updateWorker(${w.id},'istAwal',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
                     <label class="text-[10px] text-slate-500">Istirahat 1 akhir<input type="time" value="${escapeHtml(w.istAkhir||'')}" onchange="updateWorker(${w.id},'istAkhir',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
+                    <label class="text-[10px] text-slate-500">Istirahat 2 awal<input type="time" value="${escapeHtml(w.ist2Awal||'')}" onchange="updateWorker(${w.id},'ist2Awal',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
+                    <label class="text-[10px] text-slate-500">Istirahat 2 akhir<input type="time" value="${escapeHtml(w.ist2Akhir||'')}" onchange="updateWorker(${w.id},'ist2Akhir',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
                   </div>`;
                 container.appendChild(row);
             });
@@ -973,7 +1011,7 @@
         }
 
         function addEmployeeRow(nama = '', divisi = '') {
-            state.workers.push({ id: Date.now()+Math.random(), barcode:'', nama, divisi, aktivitas:divisi, posisi:'AKHIR', jamAwal:'16:00', jamAkhir:'17:30', istAwal:'', istAkhir:'' });
+            state.workers.push({ id: Date.now()+Math.random(), barcode:'', nama, divisi, aktivitas:divisi, posisi:'AKHIR', jamAwal:'16:00', jamAkhir:'17:30', istAwal:'', istAkhir:'', ist2Awal:'', ist2Akhir:'' });
             renderWorkerRows(); updatePreview();
         }
 
@@ -998,7 +1036,7 @@
         function resetForm() {
             initDate();
             document.getElementById('jamLembur').value = '17.30';
-            state.workers = DEFAULT_PRESET_WORKERS.map((w, i) => ({ id: Date.now()+i, barcode:'', nama:w.nama, divisi:w.divisi, aktivitas:w.divisi, posisi:'AKHIR', jamAwal:'16:00', jamAkhir:'17:30', istAwal:'', istAkhir:'' }));
+            state.workers = DEFAULT_PRESET_WORKERS.map((w, i) => ({ id: Date.now()+i, barcode:'', nama:w.nama, divisi:w.divisi, aktivitas:w.divisi, posisi:'AKHIR', jamAwal:'16:00', jamAkhir:'17:30', istAwal:'', istAkhir:'', ist2Awal:'', ist2Akhir:'' }));
             renderWorkerRows();
             updatePreview();
             showToast('Form telah di-reset', 'rotate-ccw');
