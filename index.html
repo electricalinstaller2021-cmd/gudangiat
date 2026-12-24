@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generator Surat Perintah Lembur WhatsApp</title>
+    <title>Generator Surat Perintah Lembur</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +43,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-lg leading-tight tracking-tight">Form Perintah Lembur</h1>
-                    <p class="text-xs text-emerald-100">Pengingat Alarm & Pengirim Format WA</p>
+                    <p class="text-xs text-emerald-100">Pengingat, Dokumen Excel/PDF & Gmail</p>
                 </div>
             </div>
             
@@ -122,6 +122,33 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Gmail & Document Settings -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base"><i data-lucide="mail" class="w-5 h-5 text-emerald-600"></i>Pengiriman Gmail & Dokumen</h2>
+                    <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full border border-blue-200">Langkah 2</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Admin Penerima</label>
+                        <input type="email" id="adminEmail" placeholder="Masukkan alamat Gmail admin" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Format Lampiran</label>
+                        <select id="documentFormat" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl">
+                            <option value="xlsx">Excel (.xlsx)</option><option value="pdf">PDF (.pdf)</option><option value="both">Excel + PDF</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Pengirim / Departemen</label>
+                        <input type="text" id="senderName" value="Applied Technology" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500">Dokumen dibuat sesuai tabel contoh, dikirim sebagai lampiran Gmail, dan disimpan ke Google Drive.</p>
+                <button type="button" onclick="sendOvertimeEmail()" id="sendEmailButton" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg flex items-center justify-center gap-2"><i data-lucide="mail-check" class="w-5 h-5"></i>Kirim Surat Lembur melalui Gmail</button>
+                <div id="emailStatus" class="hidden text-xs rounded-xl p-3"></div>
             </div>
 
             <!-- Alarm Card -->
@@ -237,7 +264,7 @@
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
                         <i data-lucide="message-square" class="w-5 h-5 text-emerald-600"></i>
-                        Preview Pesan WhatsApp
+                        Preview Data Surat Lembur
                     </h2>
                     <span class="flex items-center gap-1 text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -276,7 +303,7 @@
                     </div>
 
                     <div class="text-[10px] text-slate-400 text-right mt-1.5">
-                        Format rapi sesuai standar perusahaan
+                        Data ini akan menjadi tabel Excel/PDF sesuai format perusahaan
                     </div>
                 </div>
 
@@ -311,6 +338,11 @@
         </div>
 
     </main>
+
+    <iframe name="gasSubmitFrame" id="gasSubmitFrame" style="display:none"></iframe>
+    <form id="gasSubmitForm" method="POST" target="gasSubmitFrame" style="display:none">
+      <input type="hidden" name="payload" id="gasPayload">
+    </form>
 
     <!-- Alarm Trigger Modal -->
     <div id="alarmTriggerModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-all duration-300">
@@ -441,12 +473,12 @@
             hariTanggal: '',
             jamLembur: '17.30',
             workers: [
-                { id: 1, nama: 'Farel', divisi: 'drilling 2' },
-                { id: 2, nama: 'Shandi', divisi: 'ltl7' },
-                { id: 3, nama: 'Rafif', divisi: 'ltl7' },
-                { id: 4, nama: 'Adit', divisi: 'drilling 2' },
-                { id: 5, nama: 'Adi', divisi: 'drilling 2' },
-                { id: 6, nama: 'Reyhan', divisi: 'ltl7' }
+                { id: 1, barcode: '', nama: 'Farel', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
+                { id: 2, barcode: '', nama: 'Shandi', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' },
+                { id: 3, barcode: '', nama: 'Rafif', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' },
+                { id: 4, barcode: '', nama: 'Adit', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
+                { id: 5, barcode: '', nama: 'Adi', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Drilling Machine', divisi: 'Drilling Machine' },
+                { id: 6, barcode: '', nama: 'Reyhan', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: '', aktivitas: 'Project Long Taper 8', divisi: 'Project Long Taper 8' }
             ],
             history: [],
             alarm: {
@@ -716,21 +748,12 @@
         }
 
         function generateMessage() {
-            const hariTanggal = document.getElementById('hariTanggal').value.trim() || 'Kamis 17 September';
-            const jam = document.getElementById('jamLembur').value.trim() || '17.30';
-
-            let msg = `Lembur ${hariTanggal}\nJam :\n${jam}\n`;
-
-            const validWorkers = state.workers.filter(w => w.nama.trim() !== '');
-            if (validWorkers.length === 0) {
-                msg += `\n(Belum ada nama karyawan)`;
-            } else {
-                validWorkers.forEach((w, i) => {
-                    const divisiPart = w.divisi.trim() ? ` ( ${w.divisi.trim()} )` : '';
-                    msg += `${i + 1}. ${w.nama.trim()}${divisiPart}\n`;
-                });
-            }
-
+            const hariTanggal = document.getElementById('hariTanggal').value.trim() || new Date().toLocaleDateString('id-ID');
+            const validWorkers = state.workers.filter(w => w.nama && w.nama.trim());
+            let msg = `SURAT PERINTAH LEMBUR\nHari/Tanggal: ${hariTanggal}\nJumlah Karyawan: ${validWorkers.length} orang\n\n`;
+            validWorkers.forEach((w, i) => {
+                msg += `${i+1}. ${w.nama} | ${w.aktivitas || w.divisi || '-'} | ${w.jamAwal || '-'}-${w.jamAkhir || '-'} | Posisi: ${w.posisi || '-'}\n`;
+            });
             return msg;
         }
 
@@ -805,6 +828,42 @@
             }, 1200);
         }
 
+        const GAS_WEB_APP_URL = 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE';
+        let gasPostPending = false;
+        window.addEventListener('message', function(event) {
+            if (event.source !== document.getElementById('gasSubmitFrame').contentWindow) return;
+            if (!event.data || event.data.type !== 'OVERTIME_MAIL_RESULT') return;
+            gasPostPending = false;
+            const btn = document.getElementById('sendEmailButton'); btn.disabled = false; btn.innerHTML = '<i data-lucide="mail-check" class="w-5 h-5"></i>Kirim Surat Lembur melalui Gmail'; lucide.createIcons();
+            const status = document.getElementById('emailStatus'); status.classList.remove('hidden');
+            if(event.data.success) {
+                status.className='text-xs rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200';
+                status.textContent='Email berhasil dikirim. Arsip: '+(event.data.archiveUrl || 'tersimpan di Google Drive');
+                saveHistoryLog(generateMessage(), 'Gmail: '+document.getElementById('adminEmail').value);
+                showToast('Surat lembur berhasil dikirim melalui Gmail','check-circle','bg-emerald-700');
+            } else { status.className='text-xs rounded-xl p-3 bg-rose-50 text-rose-800 border border-rose-200'; status.textContent='Pengiriman gagal: '+(event.data.message||'Periksa konfigurasi Apps Script.'); }
+        });
+
+        function sendOvertimeEmail() {
+            const email = document.getElementById('adminEmail').value.trim();
+            const workers = state.workers.filter(w => w.nama && w.nama.trim());
+            if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Masukkan email admin yang valid','alert-triangle','bg-amber-600'); return; }
+            if(!workers.length) { showToast('Tambahkan minimal satu karyawan','alert-triangle','bg-amber-600'); return; }
+            if(GAS_WEB_APP_URL.includes('PASTE_APPS_SCRIPT')) { showToast('URL Apps Script belum dipasang','alert-triangle','bg-amber-600'); return; }
+            const payload = {
+                recipient: email, format: document.getElementById('documentFormat').value,
+                senderName: document.getElementById('senderName').value.trim() || 'Applied Technology',
+                dateLabel: document.getElementById('hariTanggal').value.trim() || new Date().toLocaleDateString('id-ID'),
+                workers: workers.map(w=>({barcode:w.barcode||'',nama:w.nama,posisi:w.posisi||'AKHIR',jamAwal:w.jamAwal||'',jamAkhir:w.jamAkhir||'',istAwal:w.istAwal||'',istAkhir:w.istAkhir||'',aktivitas:w.aktivitas||w.divisi||''}))
+            };
+            const form=document.getElementById('gasSubmitForm'); form.action=GAS_WEB_APP_URL;
+            document.getElementById('gasPayload').value=JSON.stringify(payload);
+            const btn=document.getElementById('sendEmailButton'); btn.disabled=true; btn.textContent='Mengirim email...';
+            const status=document.getElementById('emailStatus'); status.className='text-xs rounded-xl p-3 bg-blue-50 text-blue-800 border border-blue-200'; status.textContent='Sedang membuat dokumen dan mengirim Gmail...'; status.classList.remove('hidden');
+            gasPostPending=true; form.submit();
+            setTimeout(()=>{ if(gasPostPending){gasPostPending=false;btn.disabled=false;btn.textContent='Kirim Surat Lembur melalui Gmail';status.textContent='Belum ada konfirmasi dari server. Periksa deployment Apps Script dan izin Gmail.';} },45000);
+        }
+
         function openFallbackModal() {
             const modal = document.getElementById('fallbackLinkModal');
             modal.classList.remove('hidden');
@@ -877,7 +936,7 @@
                 state.workers.push({
                     id: Date.now() + Math.random(),
                     nama: preset.nama,
-                    divisi: preset.divisi
+                    divisi: preset.divisi, aktivitas: preset.divisi, barcode: '', posisi: 'AKHIR', jamAwal: '16:00', jamAkhir: '17:30', istAwal: '', istAkhir: ''
                 });
             }
             renderWorkerRows();
@@ -888,61 +947,39 @@
         function renderWorkerRows() {
             const container = document.getElementById('employeeRows');
             container.innerHTML = '';
-
-            if (state.workers.length === 0) {
-                container.innerHTML = `
-                    <div class="p-8 text-center border-2 border-dashed border-slate-200 rounded-xl">
-                        <p class="text-slate-400 text-sm font-medium">Belum ada karyawan ditambahkan.</p>
-                        <p class="text-xs text-slate-400 mt-1">Tap tombol nama di atas atau "+ Tambah Baris".</p>
-                    </div>
-                `;
-                document.getElementById('workerCount').innerText = '0';
-                renderQuickChips();
-                return;
+            if (!state.workers.length) {
+                container.innerHTML = `<div class="p-8 text-center border-2 border-dashed border-slate-200 rounded-xl"><p class="text-slate-400 text-sm">Belum ada karyawan ditambahkan.</p></div>`;
+                document.getElementById('workerCount').innerText = '0'; renderQuickChips(); return;
             }
-
-            state.workers.forEach((worker, index) => {
+            state.workers.forEach((w, index) => {
                 const row = document.createElement('div');
-                row.className = 'flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 hover:border-slate-300 transition-all';
+                row.className = 'bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2';
                 row.innerHTML = `
-                    <span class="w-6 text-center text-xs font-bold text-slate-400">${index + 1}.</span>
-                    <input type="text" placeholder="Nama Karyawan" value="${escapeHtml(worker.nama)}" 
-                        oninput="updateWorker(${worker.id}, 'nama', this.value)"
-                        class="flex-1 min-w-0 px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
-                    
-                    <input type="text" placeholder="Divisi/Mesin" value="${escapeHtml(worker.divisi)}" 
-                        oninput="updateWorker(${worker.id}, 'divisi', this.value)"
-                        class="flex-1 min-w-0 px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
-                    
-                    <button type="button" onclick="removeWorker(${worker.id})" title="Hapus"
-                        class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                `;
+                  <div class="flex items-center justify-between"><span class="text-xs font-bold text-emerald-700">KARYAWAN ${index+1}</span><button type="button" onclick="removeWorker(${w.id})" class="text-rose-500 text-xs font-semibold">Hapus</button></div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input value="${escapeHtml(w.barcode||'')}" placeholder="Barcode / ID" oninput="updateWorker(${w.id},'barcode',this.value)" class="min-w-0 px-2.5 py-2 text-xs border rounded-lg bg-white">
+                    <input value="${escapeHtml(w.nama||'')}" placeholder="Nama karyawan *" oninput="updateWorker(${w.id},'nama',this.value)" class="min-w-0 px-2.5 py-2 text-xs border rounded-lg bg-white">
+                    <select onchange="updateWorker(${w.id},'posisi',this.value)" class="min-w-0 px-2.5 py-2 text-xs border rounded-lg bg-white"><option ${w.posisi==='AWAL'?'selected':''}>AWAL</option><option ${w.posisi==='AKHIR'?'selected':''}>AKHIR</option><option ${w.posisi==='ISTIRAHAT'?'selected':''}>ISTIRAHAT</option></select>
+                    <input value="${escapeHtml(w.aktivitas||w.divisi||'')}" placeholder="Aktivitas / Project" oninput="updateWorker(${w.id},'aktivitas',this.value);updateWorker(${w.id},'divisi',this.value)" class="min-w-0 px-2.5 py-2 text-xs border rounded-lg bg-white">
+                    <label class="text-[10px] text-slate-500">Jam lembur awal<input type="time" value="${escapeHtml(w.jamAwal||'16:00')}" onchange="updateWorker(${w.id},'jamAwal',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
+                    <label class="text-[10px] text-slate-500">Jam lembur akhir<input type="time" value="${escapeHtml(w.jamAkhir||'17:30')}" onchange="updateWorker(${w.id},'jamAkhir',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
+                    <label class="text-[10px] text-slate-500">Istirahat 1 awal<input type="time" value="${escapeHtml(w.istAwal||'')}" onchange="updateWorker(${w.id},'istAwal',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
+                    <label class="text-[10px] text-slate-500">Istirahat 1 akhir<input type="time" value="${escapeHtml(w.istAkhir||'')}" onchange="updateWorker(${w.id},'istAkhir',this.value)" class="block w-full mt-1 px-2 py-2 text-xs border rounded-lg bg-white"></label>
+                  </div>`;
                 container.appendChild(row);
             });
-
-            document.getElementById('workerCount').innerText = state.workers.length;
-            renderQuickChips();
-            lucide.createIcons();
+            document.getElementById('workerCount').innerText = state.workers.filter(w=>w.nama.trim()).length;
+            renderQuickChips(); lucide.createIcons();
         }
 
         function addEmployeeRow(nama = '', divisi = '') {
-            state.workers.push({
-                id: Date.now() + Math.random(),
-                nama: nama,
-                divisi: divisi
-            });
-            renderWorkerRows();
-            updatePreview();
+            state.workers.push({ id: Date.now()+Math.random(), barcode:'', nama, divisi, aktivitas:divisi, posisi:'AKHIR', jamAwal:'16:00', jamAkhir:'17:30', istAwal:'', istAkhir:'' });
+            renderWorkerRows(); updatePreview();
         }
 
         function updateWorker(id, field, value) {
             const worker = state.workers.find(w => w.id === id);
-            if (worker) {
-                worker[field] = value;
-                updatePreview();
-            }
+            if (worker) { worker[field] = value; if(field==='aktivitas') worker.divisi=value; updatePreview(); }
         }
 
         function removeWorker(id) {
@@ -961,7 +998,7 @@
         function resetForm() {
             initDate();
             document.getElementById('jamLembur').value = '17.30';
-            state.workers = [...DEFAULT_PRESET_WORKERS];
+            state.workers = DEFAULT_PRESET_WORKERS.map((w, i) => ({ id: Date.now()+i, barcode:'', nama:w.nama, divisi:w.divisi, aktivitas:w.divisi, posisi:'AKHIR', jamAwal:'16:00', jamAkhir:'17:30', istAwal:'', istAkhir:'' }));
             renderWorkerRows();
             updatePreview();
             showToast('Form telah di-reset', 'rotate-ccw');
@@ -1023,6 +1060,8 @@
         function saveLocalStorage() {
             try {
                 window.localStorage?.setItem('spl_admin_phone', document.getElementById('adminPhone').value);
+                window.localStorage?.setItem('spl_admin_email', document.getElementById('adminEmail')?.value || '');
+                window.localStorage?.setItem('spl_doc_format', document.getElementById('documentFormat')?.value || 'xlsx');
                 window.localStorage?.setItem('spl_history', JSON.stringify(state.history));
                 window.localStorage?.setItem('spl_alarm', JSON.stringify(state.alarm));
             } catch (e) {}
@@ -1032,6 +1071,8 @@
             try {
                 const savedPhone = window.localStorage?.getItem('spl_admin_phone');
                 if (savedPhone) document.getElementById('adminPhone').value = savedPhone;
+                const savedEmail = window.localStorage?.getItem('spl_admin_email'); if(savedEmail) document.getElementById('adminEmail').value=savedEmail;
+                const savedFormat = window.localStorage?.getItem('spl_doc_format'); if(savedFormat) document.getElementById('documentFormat').value=savedFormat;
 
                 const savedHistory = window.localStorage?.getItem('spl_history');
                 if (savedHistory) state.history = JSON.parse(savedHistory);
